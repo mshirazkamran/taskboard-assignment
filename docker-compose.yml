@@ -1,0 +1,64 @@
+# Application stack (Stage 3) + Selenium test stack (Stage 4)
+name: taskboard
+
+services:
+  # ---- Database server, in its own container ----
+  db:
+    image: postgres:18
+    container_name: taskboard-db
+    environment:
+      POSTGRES_USER: taskboard
+      POSTGRES_PASSWORD: taskboard
+      POSTGRES_DB: taskboard
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskboard -d taskboard"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # ---- Web application, in its own container ----
+  web:
+    build: .
+    image: taskboard-web
+    container_name: taskboard-web
+    environment:
+      # "db" is the service name: Docker's internal DNS resolves it to the DB container
+      DATABASE_URL: postgresql://taskboard:taskboard@db:5432/taskboard
+    ports:
+      - "8083:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # ---- Chrome browser driven remotely by Selenium ----
+  selenium:
+    image: selenium/standalone-chrome:latest
+    container_name: taskboard-selenium
+    shm_size: 2gb
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh", "--host", "0.0.0.0", "--port", "4444"]
+      interval: 5s
+      timeout: 30s
+      retries: 20
+
+  # ---- The Selenium test cases, packaged as their own image ----
+  tests:
+    build: ./tests
+    image: taskboard-tests
+    container_name: taskboard-tests
+    profiles: ["test"]          # only started with `docker compose --profile test run tests`
+    environment:
+      BASE_URL: http://web:8000
+      SELENIUM_URL: http://selenium:4444
+    volumes:
+      - ./reports:/reports
+    depends_on:
+      web:
+        condition: service_healthy
+      selenium:
+        condition: service_healthy

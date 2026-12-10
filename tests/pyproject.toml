@@ -1,0 +1,12 @@
+[project]
+name = "taskboard-tests"
+version = "1.0.0"
+description = "Selenium UI tests for the Study Board app"
+requires-python = ">=3.14"
+dependencies = [
+    "pytest>=9.2.0",
+    "selenium>=4.54.0",
+]
+
+[tool.uv]
+package = false

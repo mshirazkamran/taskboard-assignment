@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Board</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="sheet">
+    <header class="masthead">
+      <p class="byline">Built by M. Shiraz Kamran <span aria-hidden="true">/</span> FA23-BSE-077</p>
+      <h1>Study Board</h1>
+      <p class="tally" id="tally">{{ open_count }} open, {{ done_count }} done</p>
+    </header>
+
+    <form class="entry" action="{{ url_for('add') }}" method="post">
+      <label class="field wide">
+        <span>Task</span>
+        <input type="text" id="title" name="title" maxlength="120" required
+               placeholder="Revise Docker networking">
+      </label>
+      <label class="field">
+        <span>Subject</span>
+        <input type="text" id="subject" name="subject" maxlength="60" placeholder="Cloud Computing">
+      </label>
+      <label class="field">
+        <span>Due</span>
+        <input type="date" id="due" name="due">
+      </label>
+      <button type="submit" id="add-task" class="primary">Add task</button>
+    </form>
+
+    {% if tasks %}
+    <ol class="ledger" id="task-list">
+      {% for t in tasks %}
+      <li class="task{{ ' done' if t.done }}" data-id="{{ t.id }}">
+        <form action="{{ url_for('toggle', task_id=t.id) }}" method="post">
+          <button type="submit" class="tick" aria-label="{{ 'Reopen' if t.done else 'Complete' }} {{ t.title }}"
+                  aria-pressed="{{ 'true' if t.done else 'false' }}"></button>
+        </form>
+        <div class="body">
+          <span class="task-title">{{ t.title }}</span>
+          <span class="meta">
+            <span class="task-subject">{{ t.subject }}</span>
+            {% if t.due %}
+              <span class="task-due">due {{ t.due.strftime('%d %b %Y') }}</span>
+              {% if not t.done and t.due < today %}<span class="late">overdue</span>{% endif %}
+            {% endif %}
+          </span>
+        </div>
+        <form action="{{ url_for('delete', task_id=t.id) }}" method="post">
+          <button type="submit" class="remove">remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty" id="empty">Nothing on the board. Add the first task above.</p>
+    {% endif %}
+
+    <footer class="colophon">
+      <span>Flask + PostgreSQL, deployed by Jenkins</span>
+      <span>M. Shiraz Kamran, FA23-BSE-077</span>
+    </footer>
+  </main>
+</body>
+</html>

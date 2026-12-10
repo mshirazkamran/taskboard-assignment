@@ -1,0 +1,20 @@
+Save your screenshots here with these exact names (PNG), then run:  python3 build_report.py
+
+01-website.png        site at localhost:8083 (optional, a sample is already used)
+02-github-repo.png    GitHub repo page with all files
+03-plugins.png        Jenkins installed plugins: Docker Pipeline, GitHub, Email Extension
+04-email-settings.png Manage Jenkins > System > Extended E-mail Notification
+05-job-config.png     job configuration (GitHub hook trigger + Pipeline script from SCM)
+06-webhook.png        GitHub webhook page (or a delivery with a green tick)
+07-stage-view.png     build > Stages, all green
+08-lint.png           console output of Stage 1 (Ruff)
+09-build.png          console output of Stage 2 (uv sync / Build check OK)
+10-deploy.png         console output of Stage 3 (docker compose ps, healthy)
+11-selenium.png       console output of Stage 4 (5 PASSED)
+12-test-results.png   build > Tests page, 5 passed
+13-artifacts.png      build page, archived artifacts
+14-deployed.png       browser at localhost:8083
+15-database.png       psql SELECT showing tasks
+16-email-success.png  Mailpit, success email with report.xml (optional, a sample is used)
+17-email-inbox.png    Mailpit inbox with both emails (optional, a sample is used)
+18-failed-run.png     stage view of the lint failure run

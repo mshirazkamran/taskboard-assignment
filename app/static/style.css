@@ -1,0 +1,170 @@
+:root {
+  --paper: #f3eee3;
+  --paper-deep: #e8e1d1;
+  --ink: #1d1b17;
+  --ink-soft: #5d584d;
+  --rule: #c9c0ac;
+  --stamp: #a8321a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.sheet {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 4rem;
+}
+
+/* ---- masthead ---- */
+.masthead {
+  border-bottom: 4px double var(--ink);
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+}
+.byline {
+  margin: 0 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+.byline span { margin: 0 0.35em; color: var(--ink-soft); }
+h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 9vw, 4.25rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.tally {
+  margin: 0.75rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* ---- entry form ---- */
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 1rem 1.25rem;
+  align-items: end;
+  margin-bottom: 2.5rem;
+}
+.field { display: flex; flex-direction: column; gap: 0.2rem; }
+.field.wide { grid-column: 1 / -1; }
+.field > span {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+input {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  padding: 0.35rem 0;
+}
+input::placeholder { color: #8f8878; font-style: italic; }
+input:focus { outline: none; background: var(--paper-deep); }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+.primary {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  padding: 0.55rem 1.1rem;
+}
+.primary:hover { background: var(--stamp); border-color: var(--stamp); }
+
+/* ---- ledger ---- */
+.ledger { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+.task {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0 1rem;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.task form { margin: 0; }
+.tick {
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  position: relative;
+}
+.tick:hover { background: var(--paper-deep); }
+.task.done .tick { background: var(--ink); }
+.task.done .tick::after {
+  content: "";
+  position: absolute;
+  left: 0.36rem; top: 0.08rem;
+  width: 0.35rem; height: 0.7rem;
+  border: solid var(--paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(40deg);
+}
+.body { display: flex; flex-direction: column; min-width: 0; }
+.task-title { font-size: 1.15rem; overflow-wrap: anywhere; }
+.task.done .task-title { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.meta { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-soft); }
+.meta > span + span::before { content: "\00b7"; margin: 0 0.5em; }
+.task-subject { text-transform: uppercase; letter-spacing: 0.06em; }
+.late { color: var(--stamp); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.remove {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.remove:hover { color: var(--stamp); }
+
+.empty { font-style: italic; color: var(--ink-soft); border-top: 1.5px solid var(--ink); padding-top: 1rem; }
+
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 3rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 34rem) {
+  .entry { grid-template-columns: 1fr; }
+  .primary { justify-self: start; }
+}
