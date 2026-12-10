@@ -1,4 +1,6 @@
 """Study Board: a tiny task board backed by PostgreSQL."""
+# not used import
+from collections.abc import Iterable, Mapping, Sequence
 
 import os
 import time
