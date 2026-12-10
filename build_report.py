@@ -1,7 +1,7 @@
 """Build the assignment report (.docx) on the title page template.
 
 Usage:  python3 build_report.py
-Looks for each screenshot in ./screenshots/ first, then ./sample-screenshots/.
+Looks for each screenshot in ./screenshots/.
 Missing screenshots are skipped and listed at the end. Needs no extra packages.
 """
 
@@ -14,45 +14,40 @@ from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "FA23-BSE-077-template.docx")
 OUT = os.path.join(HERE, "FA23-BSE-077(Jenkins Assignment).docx")
-FOLDERS = [os.path.join(HERE, "screenshots"), os.path.join(HERE, "sample-screenshots")]
+FOLDERS = [os.path.join(HERE, "screenshots")]
 
 SUBJECT = "Cloud Computing"
 ASSIGNMENT = "Jenkins CI/CD Pipeline"
-DAY, MONTH = "9", "December"
+DAY, MONTH = "10", "December"
 
-# (heading or None, [(candidate file names, one line of text), ...])
+# (heading, [(candidate file names, one line of text), ...])
 SECTIONS = [
-    ("1. Selected Application", [
-        (["01-website.png", "website.png"], "Study Board is a task list built with Flask and PostgreSQL."),
+    ("1. Jenkins and GitHub Setup", [
+        (["1-jenkins-interface.png"], "I started Jenkins on my laptop and opened its dashboard."),
+        (["2-github-repo.png"], "I created the jenkins-taskboard repository on GitHub and pushed my files to it."),
+        (["3-restartign-jenkins-afterplugininstall.png"], "I installed the required plugins and restarted Jenkins."),
     ]),
-    ("2. GitHub Repository", [
-        (["02-github-repo.png"], "All project files are pushed to the GitHub repository."),
+    ("2. GitHub Webhook", [
+        (["4-webhook-added-in-github.png"], "I added a webhook in GitHub using my ngrok address, and the delivery was successful."),
+        (["VIMP-github-servers-got-down- haha.png"], "While I was working, GitHub reported a disruption in some of its services."),
+        (["5-pipelink-picked-bygit-webhook.png"], "I pushed my code and Jenkins started the pipeline on its own through the webhook."),
+        (["9-proof-it-started-from-github.png"], "I checked the polling log, which shows the build was started by GitHub."),
     ]),
-    ("3. Jenkins Setup", [
-        (["03-plugins.png"], "The Docker Pipeline, GitHub and Email Extension plugins are installed."),
-        (["04-email-settings.png"], "Jenkins sends email through the SMTP server on port 1025."),
-        (["05-job-config.png"], "The pipeline job reads the Jenkinsfile from GitHub."),
-        (["06-webhook.png"], "The GitHub webhook points to the Jenkins server."),
+    ("3. Pipeline Run", [
+        (["6-pipeline-working.png"], "I watched the pipeline run its stages one by one."),
+        (["8-cicd-results.png"], "I opened the Code Linting stage, where Ruff checked my code and passed."),
+        (["7-cicd-results.png"], "I opened the Deployment stage, where the web and database containers were started and checked on port 8083."),
     ]),
-    ("4. Pipeline Run", [
-        (["07-stage-view.png"], "All five stages of the pipeline passed."),
-        (["08-lint.png"], "Stage 1 checks the code with Ruff and finds no problems."),
-        (["09-build.png"], "Stage 2 installs the dependencies and checks that the app builds."),
-        (["10-deploy.png"], "Stage 3 starts the web and database containers and both are healthy."),
-        (["11-selenium.png"], "Stage 4 runs the 5 Selenium tests from their own Docker image."),
+    ("4. Deployed Application and Database", [
+        (["10-live-app-working.png"], "I opened the deployed app on port 8083 and added a task."),
+        (["12-database.png"], "I queried the database container and saw my task saved in it."),
     ]),
-    ("5. Test Report and Artifacts", [
-        (["12-test-results.png"], "Jenkins shows the 5 passed tests from report.xml."),
-        (["13-artifacts.png"], "report.xml and the lint report are saved as build artifacts."),
+    ("5. Failed Build Test", [
+        (["11-failing-lint-and-skip-next-stages.png"], "I added an unused import on purpose, so linting failed and the next stages were skipped."),
     ]),
-    ("6. Deployed Application and Database", [
-        (["14-deployed.png"], "The deployed app is available on port 8083."),
-        (["15-database.png"], "Tasks added on the website are stored in the database container."),
-    ]),
-    ("7. Email Notification", [
-        (["16-email-success.png", "mailpit-success-email.png"], "The email has the build number, status, URL and report.xml."),
-        (["17-email-inbox.png", "mailpit-inbox.png"], "Emails arrive for both successful and failed builds."),
-        (["18-failed-run.png"], "A lint error stops the pipeline at Stage 1."),
+    ("6. Email Notification", [
+        (["16-email-success.png"], "I received an email for the successful build with report.xml attached."),
+        (["17-email-inbox.png"], "I received emails for both successful and failed builds."),
     ]),
 ]
 
@@ -128,6 +123,7 @@ def find(candidates):
     return None
 
 
+number = 0
 for title, items in SECTIONS:
     found = [(find(c), c[0], t) for c, t in items]
     for p, name, _ in found:
@@ -136,12 +132,13 @@ for title, items in SECTIONS:
     found = [f for f in found if f[0]]
     if not found:
         continue
-    heading(title)
+    number += 1
+    heading(f"{number}. {title.split('. ', 1)[1]}")
     for p, _, text in found:
         line(text)
         picture(p)
 
-heading("8. Source Code")
+heading(f"{number + 1}. Source Code")
 for label, rel in CODE_FILES:
     heading(label, 2)
     code(open(os.path.join(HERE, rel)).read())
